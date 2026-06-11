@@ -32,11 +32,15 @@ public final class CivCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+        if (args.length == 0) {
+            return gui(sender);
+        }
+        if (args[0].equalsIgnoreCase("help")) {
             help(sender);
             return true;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("gui") || sub.equals("menu")) return gui(sender);
         if (sub.equals("profile")) return profile(sender);
         if (sub.equals("work")) return work(sender, args);
         if (sub.equals("nation")) return nation(sender, args);
@@ -52,6 +56,7 @@ public final class CivCommand implements CommandExecutor, TabCompleter {
 
     private void help(CommandSender sender) {
         sender.sendMessage(Text.color("&6&lLifeCiv Commands"));
+        sender.sendMessage(Text.color("&e/civ gui &7- Open the LifeCiv inventory menu."));
         sender.sendMessage(Text.color("&e/civ profile &7- View your identity, wealth class, traits, reputation, and influence."));
         sender.sendMessage(Text.color("&e/civ work set <job> &7- Choose your job role."));
         sender.sendMessage(Text.color("&e/civ nation create <name> <government> &7- Found a nation."));
@@ -64,6 +69,15 @@ public final class CivCommand implements CommandExecutor, TabCompleter {
         if (sender.hasPermission("lifeciv.admin")) {
             sender.sendMessage(Text.color("&c/civ admin money|influence|jail|release|crime|save ..."));
         }
+    }
+
+    private boolean gui(CommandSender sender) {
+        if (!(sender instanceof Player player)) {
+            help(sender);
+            return true;
+        }
+        plugin.gui().openMain(player);
+        return true;
     }
 
     private boolean profile(CommandSender sender) {
@@ -313,7 +327,7 @@ public final class CivCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filter(List.of("help", "profile", "work", "nation", "city", "business", "religion", "history", "event", "admin"), args[0]);
+            return filter(List.of("help", "gui", "menu", "profile", "work", "nation", "city", "business", "religion", "history", "event", "admin"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("nation")) {
             return filter(List.of("create", "info"), args[1]);

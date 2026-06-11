@@ -15,4 +15,4 @@ The plugin jar is produced in `build/libs/`.
 
 ## Main command
 
-Use `/civ help` in-game for the command list.
+Use `/civ` or `/civ gui` in-game to open the LifeCiv inventory menu, or `/civ help` for the command list.
