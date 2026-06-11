@@ -1,6 +1,6 @@
 # LifeCiv
 
-LifeCiv is a Paper 1.21.4 Java plugin foundation for a player-driven civilization server.
+LifeCiv is a Paper 1.20.6 Java plugin foundation for a player-driven civilization server.
 It includes persistent player identities, gold-based economy, influence, nations, cities,
 businesses, religions, government types, world events, crime records, jail timers, and a
 world-history timeline.
