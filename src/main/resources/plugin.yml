@@ -1,0 +1,19 @@
+name: LifeCiv
+version: ${version}
+main: com.lifeciv.LifeCivPlugin
+api-version: '1.21'
+author: LifeCiv
+website: https://example.com/lifeciv
+description: Player-driven civilization systems for economy, nations, politics, crime, business, religion, and history.
+commands:
+  civ:
+    description: View and manage civilization profiles, nations, cities, businesses, religions, and admin tools.
+    usage: /civ help
+    aliases: [lifeciv, lc]
+permissions:
+  lifeciv.admin:
+    description: Grants access to LifeCiv administrative commands.
+    default: op
+  lifeciv.player:
+    description: Grants access to standard LifeCiv commands.
+    default: true
