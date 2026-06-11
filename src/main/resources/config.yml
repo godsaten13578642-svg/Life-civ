@@ -1,6 +1,8 @@
 starting-money: 25.0
 starting-influence: 0
 currency-name: Gold
+base-work-pay: 35.0
+work-cooldown-seconds: 300
 auto-save-minutes: 5
 trait-rolls:
   wealthy-background-chance: 0.12

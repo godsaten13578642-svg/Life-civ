@@ -105,7 +105,21 @@ public final class ProfileService {
             if (traits.isEmpty()) {
                 traits.add(PlayerTrait.BORN_POOR);
             }
-            profiles.put(uuid, new PlayerProfile(uuid, player.getString("name", "Unknown"), player.getDouble("money"), player.getLong("influence"), OccupationClass.parse(player.getString("occupation", "UNEMPLOYED")), WorkType.parse(player.getString("work", "NONE")).orElse(WorkType.NONE), traits, AppearanceTrait.valueOf(player.getString("appearance", "MEH")), player.getInt("reputation"), player.getInt("crimes"), player.getLong("jailed-until")));
+            profiles.put(uuid, new PlayerProfile(uuid,
+                player.getString("name", "Unknown"),
+                player.getDouble("money"),
+                player.getLong("influence"),
+                OccupationClass.parse(player.getString("occupation", "UNEMPLOYED")),
+                WorkType.parse(player.getString("work", "NONE")).orElse(WorkType.NONE),
+                traits,
+                AppearanceTrait.valueOf(player.getString("appearance", "MEH")),
+                player.getInt("reputation"),
+                player.getInt("crimes"),
+                player.getDouble("bounty"),
+                player.getString("nation", ""),
+                player.getString("religion", ""),
+                player.getLong("jailed-until"),
+                player.getLong("last-work")));
         }
     }
 
@@ -122,7 +136,11 @@ public final class ProfileService {
             data.set(path + ".appearance", profile.appearanceTrait().name());
             data.set(path + ".reputation", profile.reputation() - profile.appearanceTrait().reputationModifier());
             data.set(path + ".crimes", profile.crimes());
+            data.set(path + ".bounty", profile.bounty());
+            data.set(path + ".nation", profile.nationName());
+            data.set(path + ".religion", profile.religionName());
             data.set(path + ".jailed-until", profile.jailedUntilEpochMillis());
+            data.set(path + ".last-work", profile.lastWorkEpochMillis());
         }
     }
 

@@ -1,6 +1,7 @@
 package com.lifeciv.gui;
 
 import com.lifeciv.LifeCivPlugin;
+import com.lifeciv.model.OccupationClass;
 import com.lifeciv.model.PlayerProfile;
 import com.lifeciv.model.WorkType;
 import com.lifeciv.util.Text;
@@ -58,6 +59,15 @@ public final class CivGui {
         inventory.setItem(16, item(player.hasPermission("lifeciv.admin") ? Material.COMMAND_BLOCK : Material.BOOK, player.hasPermission("lifeciv.admin") ? "&cAdmin Tools" : "&fHelp",
             player.hasPermission("lifeciv.admin") ? "&7Economy, jail, crime, and save tools." : "&7View all LifeCiv commands.",
             player.hasPermission("lifeciv.admin") ? "&8Click for admin command help." : "&8Click to print help."));
+        inventory.setItem(21, item(Material.GOLD_INGOT, "&6Work & Earn",
+            "&7Use your selected job to earn gold and influence.",
+            "&8Click to run /civ economy work."));
+        inventory.setItem(22, item(Material.SUNFLOWER, "&ePay National Taxes",
+            "&7Fund your nation's treasury and gain reputation.",
+            "&8Click to run /civ economy tax."));
+        inventory.setItem(23, item(Material.REDSTONE, "&cBounties",
+            "&7Players can place bounties on criminals and rivals.",
+            "&8Click for bounty command help."));
 
         player.openInventory(inventory);
     }
@@ -88,9 +98,18 @@ public final class CivGui {
     public void chooseWork(Player player, WorkType workType) {
         PlayerProfile profile = plugin.profiles().profile(player);
         profile.workType(workType);
+        profile.occupationClass(occupationFor(workType));
         plugin.history().record("Work", player.getName() + " became a " + workType.label() + ".");
         player.closeInventory();
         player.sendMessage(Text.color("&aYour work type is now &e" + workType.label() + "&a."));
+    }
+
+    private OccupationClass occupationFor(WorkType workType) {
+        return switch (workType.category()) {
+            case "Government Work", "Community Work" -> OccupationClass.EMPLOYED;
+            case "Influence Work", "Work" -> OccupationClass.FREELANCER;
+            default -> OccupationClass.UNEMPLOYED;
+        };
     }
 
     private ItemStack item(Material material, String name, String... lore) {

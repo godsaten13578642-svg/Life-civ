@@ -69,6 +69,18 @@ public final class CivGuiListener implements Listener {
                 player.closeInventory();
                 player.performCommand("civ help");
             }
+            case 21 -> {
+                player.closeInventory();
+                player.performCommand("civ economy work");
+            }
+            case 22 -> {
+                player.closeInventory();
+                player.performCommand("civ economy tax");
+            }
+            case 23 -> {
+                player.closeInventory();
+                player.sendMessage(Text.color("&eBounty command: &f/civ bounty <player> <amount>"));
+            }
             default -> {
             }
         }
