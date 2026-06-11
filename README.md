@@ -8,7 +8,7 @@ world-history timeline.
 ## Build
 
 ```bash
-./gradlew build
+gradle build
 ```
 
 The plugin jar is produced in `build/libs/`.

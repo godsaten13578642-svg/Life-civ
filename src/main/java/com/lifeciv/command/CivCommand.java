@@ -231,8 +231,13 @@ public final class CivCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(Text.color("&aLifeCiv data saved."));
             return true;
         }
-        if (args.length < 4) {
-            sender.sendMessage(Text.color("&cUse /civ admin <money|influence|jail|release|crime> <player> <amount/minutes>."));
+        if (args.length < 3) {
+            sender.sendMessage(Text.color("&cUse /civ admin <money|influence|jail|release|crime> <player> [amount/minutes/reason]."));
+            return true;
+        }
+        String action = args[1].toLowerCase(Locale.ROOT);
+        if (!action.equals("release") && args.length < 4) {
+            sender.sendMessage(Text.color("&cUse /civ admin " + action + " <player> <amount/minutes/reason>."));
             return true;
         }
         OfflinePlayer target = Bukkit.getOfflinePlayer(args[2]);
@@ -242,21 +247,30 @@ public final class CivCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         PlayerProfile profile = plugin.profiles().profile(online);
-        switch (args[1].toLowerCase(Locale.ROOT)) {
+        switch (action) {
             case "money" -> {
-                double amount = Double.parseDouble(args[3]);
+                Double amount = parseDouble(sender, args[3], "money amount");
+                if (amount == null) {
+                    return true;
+                }
                 profile.addMoney(amount);
                 plugin.history().record("Admin", sender.getName() + " adjusted " + online.getName() + "'s money by " + amount + ".");
                 sender.sendMessage(Text.color("&aMoney adjusted."));
             }
             case "influence" -> {
-                long amount = Long.parseLong(args[3]);
+                Long amount = parseLong(sender, args[3], "influence amount");
+                if (amount == null) {
+                    return true;
+                }
                 profile.addInfluence(amount);
                 plugin.history().record("Admin", sender.getName() + " adjusted " + online.getName() + "'s influence by " + amount + ".");
                 sender.sendMessage(Text.color("&aInfluence adjusted."));
             }
             case "jail" -> {
-                long minutes = Long.parseLong(args[3]);
+                Long minutes = parseLong(sender, args[3], "jail minutes");
+                if (minutes == null) {
+                    return true;
+                }
                 profile.jailedUntilEpochMillis(System.currentTimeMillis() + minutes * 60_000L);
                 profile.addCrime();
                 plugin.history().record("Crime", online.getName() + " was jailed for " + minutes + " minutes.");
@@ -268,13 +282,32 @@ public final class CivCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(Text.color("&aPlayer released."));
             }
             case "crime" -> {
+                String reason = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
                 profile.addCrime();
-                plugin.history().record("Crime", online.getName() + " received a criminal record entry: " + args[3] + ".");
+                plugin.history().record("Crime", online.getName() + " received a criminal record entry: " + reason + ".");
                 sender.sendMessage(Text.color("&aCrime recorded."));
             }
             default -> sender.sendMessage(Text.color("&cUnknown admin action."));
         }
         return true;
+    }
+
+    private Double parseDouble(CommandSender sender, String value, String label) {
+        try {
+            return Double.parseDouble(value);
+        } catch (NumberFormatException exception) {
+            sender.sendMessage(Text.color("&cInvalid " + label + ": &e" + value));
+            return null;
+        }
+    }
+
+    private Long parseLong(CommandSender sender, String value, String label) {
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException exception) {
+            sender.sendMessage(Text.color("&cInvalid " + label + ": &e" + value));
+            return null;
+        }
     }
 
     @Override
